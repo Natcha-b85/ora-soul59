@@ -76,6 +76,9 @@
   .genders input{display:none}
   .genders input:checked + span{color:var(--red)}
   .genders label:has(input:checked){border-color:var(--red2);background:#fff;box-shadow:0 2px 8px rgba(139,26,42,.1)}
+  .checkline{display:flex;align-items:flex-start;gap:9px;font-weight:500;font-size:14.5px;color:var(--ink2);cursor:pointer;margin-bottom:6px}
+  .checkline input{margin-top:4px;width:18px;height:18px;accent-color:var(--red2);flex:0 0 auto;cursor:pointer}
+  .checkline b{color:var(--red)}
   .toggle-date{font-size:13px;color:var(--red2);cursor:pointer;text-decoration:underline;user-select:none;display:inline-block;margin-top:2px}
   #dateField{display:none}
   #dateField.show{display:block}
@@ -154,7 +157,7 @@
       </div>
       <label for="year">ปีเกิด <span id="eraLabel">(พ.ศ.)</span></label>
       <input type="number" id="year" placeholder="เช่น 2531" inputmode="numeric">
-      <div class="hint" id="yearHint">รองรับ พ.ศ. 2467–2573 · หากยังไม่ถึงตรุษจีน ระบบจะปรับปีให้อัตโนมัติ</div>
+      <div class="hint" id="yearHint">รองรับ พ.ศ. 2467–2573</div>
     </div>
 
     <div class="field">
@@ -166,10 +169,13 @@
     </div>
 
     <div class="field">
-      <span class="toggle-date" id="toggleDate">+ ระบุวัน–เดือนเกิด (เพื่อความแม่นยำ หากเกิด ม.ค.–ก.พ.)</span>
+      <label class="checkline"><input type="checkbox" id="beforeLichun"><span>ฉันเกิด<b>ก่อนวันที่ 4 กุมภาพันธ์</b> (ก่อนลิ่บชุน 立春)</span></label>
+      <div class="hint">ทางศาสตร์จีน/BaZi ปีใหม่เริ่มที่ “ลิ่บชุน” ~4 ก.พ. ไม่ใช่ 1 ม.ค. — คนเกิดก่อน 4 ก.พ. ระบบจะนับเป็นปีก่อนหน้าให้</div>
+
+      <span class="toggle-date" id="toggleDate" style="margin-top:10px">+ หรือระบุวัน–เดือนเกิดแบบเป๊ะ</span>
       <div id="dateField" style="margin-top:10px">
         <input type="date" id="fulldate" min="1924-01-01" max="2030-12-31">
-        <div class="hint">คนเกิดช่วง ม.ค. ถึงกลาง ก.พ. อาจถูกนับเป็นปีก่อนหน้าตามปฏิทินจีน — ระบุวันเกิดเพื่อคำนวณให้ตรง</div>
+        <div class="hint">ถ้ากรอกวันเกิดเต็ม ระบบจะเช็กเกณฑ์ 4 ก.พ. ให้อัตโนมัติ (ไม่ต้องกาช่องด้านบน)</div>
       </div>
     </div>
 
@@ -268,13 +274,11 @@ function reduceToSingle(n){
 }
 
 function chineseYear(y,m,d){
-  // m,d = 1-based month/day ของวันเกิด (อาจ null)
-  if(!(y in CHINESE_NEW_YEAR)){
-    throw new Error("ปี "+y+" อยู่นอกช่วงที่รองรับ (1924–2030)");
-  }
-  if(m==null) return y; // ไม่ระบุวันเกิด — ใช้ปีตรง (สมมติเกิดหลังตรุษจีน)
-  const [cm,cd] = CHINESE_NEW_YEAR[y];
-  const before = (m < cm) || (m===cm && d < cd);
+  // เกณฑ์ลิ่บชุน (立春 ~4 ก.พ.) = จุดขึ้นปีใหม่ทางพลังงานของศาสตร์จีน/BaZi
+  // เกิดก่อน 4 ก.พ. -> นับเป็นปีก่อนหน้า 1 ปี
+  // m,d = เดือน/วัน (1-based) ของวันเกิด (อาจ null ถ้าไม่ได้ระบุ)
+  if(m==null) return y;               // ไม่ระบุวันเกิด — ถือว่าเกิดตั้งแต่ 4 ก.พ. เป็นต้นไป
+  const before = (m < 2) || (m === 2 && d < 4);
   return before ? y-1 : y;
 }
 
@@ -312,9 +316,7 @@ document.querySelectorAll('input[name=era]').forEach(r=>{
     const be = eraIsBE();
     $("eraLabel").textContent = be ? "(พ.ศ.)" : "(ค.ศ.)";
     $("year").placeholder = be ? "เช่น 2531" : "เช่น 1988";
-    $("yearHint").textContent = be
-      ? "รองรับ พ.ศ. 2467–2573 · หากยังไม่ถึงตรุษจีน ระบบจะปรับปีให้อัตโนมัติ"
-      : "รองรับ ค.ศ. 1924–2030 · หากยังไม่ถึงตรุษจีน ระบบจะปรับปีให้อัตโนมัติ";
+    $("yearHint").textContent = be ? "รองรับ พ.ศ. 2467–2573" : "รองรับ ค.ศ. 1924–2030";
     // แปลงค่าที่กรอกไว้แล้วให้ตรงระบบใหม่
     const v = parseInt($("year").value,10);
     if(v) $("year").value = be ? v+543 : v-543;
@@ -326,7 +328,7 @@ $("toggleDate").addEventListener("click", ()=>{
   f.classList.toggle("show");
   $("toggleDate").textContent = f.classList.contains("show")
     ? "− ซ่อนวัน–เดือนเกิด"
-    : "+ ระบุวัน–เดือนเกิด (เพื่อความแม่นยำ หากเกิด ม.ค.–ก.พ.)";
+    : "+ หรือระบุวัน–เดือนเกิดแบบเป๊ะ";
 });
 
 $("calcBtn").addEventListener("click", run);
@@ -347,6 +349,7 @@ function run(){
   } else {
     let raw = parseInt($("year").value,10);
     y = be ? raw-543 : raw;   // แปลง พ.ศ. -> ค.ศ.
+    if($("beforeLichun").checked){ m=1; d=1; }  // เกิดก่อน 4 ก.พ. -> ให้ลดปีตามลิ่บชุน
   }
 
   if(!y || y<1924 || y>2030){
@@ -383,8 +386,8 @@ function render(res, isMale, hadDate, be){
   $("chipGender").innerHTML = isMale ? "เพศ <strong>ชาย</strong>" : "เพศ <strong>หญิง</strong>";
 
   const chinDisp = be ? `พ.ศ. ${res.chinYr+543}` : `ค.ศ. ${res.chinYr}`;
-  let note = `คำนวณจากปีจีน ${chinDisp}`;
-  if(!hadDate) note += " · หากเกิดก่อนตรุษจีน (ม.ค.–กลาง ก.พ.) กรุณาระบุวันเกิดเพื่อความแม่นยำ";
+  let note = `คำนวณจากปีพลังงานจีน (อิงลิ่บชุน 4 ก.พ.) ${chinDisp}`;
+  if(!hadDate) note += " · ถ้าเกิดก่อน 4 ก.พ. กรุณากาช่อง “เกิดก่อน 4 ก.พ.” เพื่อผลที่ถูกต้อง";
   $("metaNote").textContent = note;
 
   $("goodGrid").innerHTML = ["sheng_chi","tien_yi","nien_yen","fu_wei"].map(k=>dirCard(k,res,false)).join("");
