@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ORA · เครื่องคำนวณเลข GUA & ทิศมงคล</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Noto+Serif+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#FAF6EF; --bg2:#F4EDE0; --bg3:#EDE3D3;
+    --red:#8B1A2A; --red2:#A62030; --red3:#C8364A;
+    --gold:#9A7840; --gold2:#C4A060;
+    --ink:#2C1810; --ink2:#5A3828; --ink3:#8A6048;
+    --green:#4A6B4A;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Noto Serif Thai',serif;
+    background:var(--bg);
+    color:var(--ink);
+    line-height:1.6;
+    padding:24px 16px 64px;
+    min-height:100vh;
+  }
+  .wrap{max-width:760px;margin:0 auto}
+
+  /* ---------- Header ---------- */
+  .brand{text-align:center;margin-bottom:28px}
+  .brand .kicker{
+    font-family:'Cinzel',serif;letter-spacing:.42em;font-size:12px;
+    color:var(--gold);text-transform:uppercase;font-weight:600;
+  }
+  .brand h1{
+    font-family:'Cinzel',serif;font-weight:600;font-size:30px;
+    color:var(--red);letter-spacing:.06em;margin:8px 0 4px;
+  }
+  .brand .sub{
+    font-family:'Cormorant Garamond',serif;font-style:italic;
+    font-size:19px;color:var(--ink3);
+  }
+  .rule{height:1px;background:linear-gradient(90deg,transparent,var(--gold2),transparent);margin:20px 0}
+
+  /* ---------- Card ---------- */
+  .card{
+    background:var(--bg2);
+    border:1px solid var(--bg3);
+    border-radius:14px;
+    padding:26px 24px;
+    box-shadow:0 6px 24px rgba(44,24,16,.06);
+  }
+  .card + .card{margin-top:22px}
+  .section-label{
+    font-family:'Cinzel',serif;font-size:13px;letter-spacing:.2em;
+    color:var(--red2);text-transform:uppercase;font-weight:600;margin-bottom:16px;
+    display:flex;align-items:center;gap:10px;
+  }
+  .section-label::before{content:"";width:26px;height:2px;background:var(--red3);border-radius:2px}
+
+  /* ---------- Form ---------- */
+  .field{margin-bottom:18px}
+  label{display:block;font-weight:600;font-size:15px;color:var(--ink2);margin-bottom:7px}
+  .hint{font-size:12.5px;color:var(--ink3);font-weight:400;margin-top:4px}
+  input[type=number],input[type=date]{
+    width:100%;padding:12px 14px;font-family:'Noto Serif Thai',serif;font-size:16px;
+    border:1.5px solid var(--bg3);border-radius:9px;background:var(--bg);color:var(--ink);
+    transition:border-color .15s;
+  }
+  input:focus{outline:none;border-color:var(--gold2)}
+  .genders{display:flex;gap:12px}
+  .genders label{
+    flex:1;margin:0;cursor:pointer;text-align:center;padding:13px;border-radius:9px;
+    border:1.5px solid var(--bg3);background:var(--bg);font-weight:500;transition:all .15s;
+  }
+  .genders input{display:none}
+  .genders input:checked + span{color:var(--red)}
+  .genders label:has(input:checked){border-color:var(--red2);background:#fff;box-shadow:0 2px 8px rgba(139,26,42,.1)}
+  .toggle-date{font-size:13px;color:var(--red2);cursor:pointer;text-decoration:underline;user-select:none;display:inline-block;margin-top:2px}
+  #dateField{display:none}
+  #dateField.show{display:block}
+
+  button.calc{
+    width:100%;padding:15px;margin-top:6px;font-family:'Cinzel',serif;font-weight:600;
+    letter-spacing:.14em;font-size:15px;text-transform:uppercase;color:#fff;
+    background:linear-gradient(135deg,var(--red),var(--red2));border:none;border-radius:10px;
+    cursor:pointer;transition:transform .1s,box-shadow .2s;box-shadow:0 4px 14px rgba(139,26,42,.28);
+  }
+  button.calc:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(139,26,42,.36)}
+  button.calc:active{transform:translateY(0)}
+
+  .error{color:var(--red3);font-size:14px;margin-top:12px;text-align:center;font-weight:500}
+
+  /* ---------- Result ---------- */
+  #result{display:none;margin-top:22px}
+  #result.show{display:block;animation:fade .4s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  .gua-hero{text-align:center;padding:8px 0 20px}
+  .gua-hero .num{
+    font-family:'Cinzel',serif;font-size:72px;font-weight:700;color:var(--red);line-height:1;
+  }
+  .gua-hero .num-label{font-family:'Cinzel',serif;font-size:12px;letter-spacing:.3em;color:var(--gold);text-transform:uppercase;margin-bottom:6px}
+  .chips{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .chip{
+    padding:7px 16px;border-radius:20px;font-size:14px;font-weight:500;
+    background:var(--bg3);color:var(--ink2);border:1px solid var(--gold2);
+  }
+  .chip strong{color:var(--red2)}
+  .meta-note{font-size:12.5px;color:var(--ink3);text-align:center;margin-top:14px}
+
+  .dir-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
+  @media(max-width:560px){.dir-grid{grid-template-columns:1fr}.genders{flex-wrap:wrap}}
+  .dir{
+    background:var(--bg);border:1px solid var(--bg3);border-radius:11px;padding:15px 16px;
+    border-left:4px solid var(--green);
+  }
+  .dir.bad{border-left-color:var(--red3)}
+  .dir .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:5px}
+  .dir .cn{font-size:20px;font-weight:600;color:var(--ink)}
+  .dir .compass{
+    font-family:'Cinzel',serif;font-size:13px;font-weight:600;letter-spacing:.08em;
+    color:#fff;background:var(--green);padding:3px 10px;border-radius:6px;white-space:nowrap;
+  }
+  .dir.bad .compass{background:var(--red3)}
+  .dir .dirth{font-size:15px;font-weight:600;color:var(--red2);margin-bottom:4px}
+  .dir .mean{font-size:13.5px;color:var(--ink2);margin-bottom:6px;line-height:1.5}
+  .dir .use{font-size:12.5px;color:var(--ink3);line-height:1.5;border-top:1px dashed var(--bg3);padding-top:6px}
+  .grp-title{font-family:'Cinzel',serif;font-size:12px;letter-spacing:.2em;text-transform:uppercase;font-weight:600;margin:22px 0 10px}
+  .grp-title.good{color:var(--green)}
+  .grp-title.bad{color:var(--red3)}
+
+  footer{text-align:center;margin-top:34px;font-size:12px;color:var(--ink3);font-family:'Cormorant Garamond',serif;font-style:italic;font-size:15px}
+  .disclaimer{font-size:11.5px;color:var(--ink3);text-align:center;margin-top:8px;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="brand">
+    <div class="kicker">ORA · Soul Strategies</div>
+    <h1>เลข GUA &amp; ทิศมงคล</h1>
+    <div class="sub">Kua Number · Personal Lucky Directions</div>
+  </div>
+
+  <div class="card">
+    <div class="section-label">กรอกข้อมูล</div>
+
+    <div class="field">
+      <label>ระบบปี</label>
+      <div class="genders" style="margin-bottom:14px">
+        <label><input type="radio" name="era" value="be" checked><span>พ.ศ.</span></label>
+        <label><input type="radio" name="era" value="ce"><span>ค.ศ.</span></label>
+      </div>
+      <label for="year">ปีเกิด <span id="eraLabel">(พ.ศ.)</span></label>
+      <input type="number" id="year" placeholder="เช่น 2531" inputmode="numeric">
+      <div class="hint" id="yearHint">รองรับ พ.ศ. 2467–2573 · หากยังไม่ถึงตรุษจีน ระบบจะปรับปีให้อัตโนมัติ</div>
+    </div>
+
+    <div class="field">
+      <label>เพศ</label>
+      <div class="genders">
+        <label><input type="radio" name="gender" value="male" checked><span>ชาย</span></label>
+        <label><input type="radio" name="gender" value="female"><span>หญิง</span></label>
+      </div>
+    </div>
+
+    <div class="field">
+      <span class="toggle-date" id="toggleDate">+ ระบุวัน–เดือนเกิด (เพื่อความแม่นยำ หากเกิด ม.ค.–ก.พ.)</span>
+      <div id="dateField" style="margin-top:10px">
+        <input type="date" id="fulldate" min="1924-01-01" max="2030-12-31">
+        <div class="hint">คนเกิดช่วง ม.ค. ถึงกลาง ก.พ. อาจถูกนับเป็นปีก่อนหน้าตามปฏิทินจีน — ระบุวันเกิดเพื่อคำนวณให้ตรง</div>
+      </div>
+    </div>
+
+    <button class="calc" id="calcBtn">คำนวณ</button>
+    <div class="error" id="err"></div>
+  </div>
+
+  <div class="card" id="result">
+    <div class="gua-hero">
+      <div class="num-label">GUA / Kua Number</div>
+      <div class="num" id="guaNum">—</div>
+      <div class="chips">
+        <span class="chip" id="chipGroup"></span>
+        <span class="chip" id="chipElement"></span>
+        <span class="chip" id="chipGender"></span>
+      </div>
+      <div class="meta-note" id="metaNote"></div>
+    </div>
+
+    <div class="grp-title good">✦ 4 ทิศมงคล</div>
+    <div class="dir-grid" id="goodGrid"></div>
+
+    <div class="grp-title bad">✕ 4 ทิศอัปมงคล (ควรเลี่ยง)</div>
+    <div class="dir-grid" id="badGrid"></div>
+  </div>
+
+  <footer>ORA — where every soul in your home gets to shine</footer>
+  <div class="disclaimer">เครื่องคำนวณตามหลักฮวงจุ้ย 8 ทิศ (ปากัว) · ผลเป็นแนวทางประกอบการจัดพื้นที่ ไม่ใช่คำพยากรณ์ตายตัว</div>
+
+</div>
+
+<script>
+/* ============================================================
+   ORA GUA Calculator — ported จาก engine/gua.py (deterministic)
+   ============================================================ */
+
+const CHINESE_NEW_YEAR = {
+  1924:[2,5],1925:[1,24],1926:[2,13],1927:[2,2],1928:[1,23],
+  1929:[2,10],1930:[1,30],1931:[2,17],1932:[2,6],1933:[1,26],
+  1934:[2,14],1935:[2,4],1936:[1,24],1937:[2,11],1938:[1,31],
+  1939:[2,19],1940:[2,8],1941:[1,27],1942:[2,15],1943:[2,5],
+  1944:[1,25],1945:[2,13],1946:[2,2],1947:[1,22],1948:[2,10],
+  1949:[1,29],1950:[2,17],1951:[2,6],1952:[1,27],1953:[2,14],
+  1954:[2,3],1955:[1,24],1956:[2,12],1957:[1,31],1958:[2,18],
+  1959:[2,8],1960:[1,28],1961:[2,15],1962:[2,5],1963:[1,25],
+  1964:[2,13],1965:[2,2],1966:[1,21],1967:[2,9],1968:[1,30],
+  1969:[2,17],1970:[2,6],1971:[1,27],1972:[2,15],1973:[2,3],
+  1974:[1,23],1975:[2,11],1976:[1,31],1977:[2,18],1978:[2,7],
+  1979:[1,28],1980:[2,16],1981:[2,5],1982:[1,25],1983:[2,13],
+  1984:[2,2],1985:[2,20],1986:[2,9],1987:[1,29],1988:[2,17],
+  1989:[2,6],1990:[1,27],1991:[2,15],1992:[2,4],1993:[1,23],
+  1994:[2,10],1995:[1,31],1996:[2,19],1997:[2,7],1998:[1,28],
+  1999:[2,16],2000:[2,5],2001:[1,24],2002:[2,12],2003:[2,1],
+  2004:[1,22],2005:[2,9],2006:[1,29],2007:[2,18],2008:[2,7],
+  2009:[1,26],2010:[2,14],2011:[2,3],2012:[1,23],2013:[2,10],
+  2014:[1,31],2015:[2,19],2016:[2,8],2017:[1,28],2018:[2,16],
+  2019:[2,5],2020:[1,25],2021:[2,12],2022:[2,1],2023:[1,22],
+  2024:[2,10],2025:[1,29],2026:[2,17],2027:[2,6],2028:[1,26],
+  2029:[2,13],2030:[2,3]
+};
+
+const DIRECTION_TH = {
+  N:"เหนือ",NE:"ตะวันออกเฉียงเหนือ",E:"ตะวันออก",SE:"ตะวันออกเฉียงใต้",
+  S:"ใต้",SW:"ตะวันตกเฉียงใต้",W:"ตะวันตก",NW:"ตะวันตกเฉียงเหนือ"
+};
+
+const DIRECTION_MEANING = {
+  sheng_chi:{cn:"生氣",th:"เซิงชี่ — ทิศเงินทอง / ความเจริญสูงสุด",use:"วางโต๊ะทำงาน หัวเตียง ประตูหลัก เพื่อดึงโชคลาภ"},
+  tien_yi:{cn:"天醫",th:"เทียนอี — ทิศสุขภาพ",use:"หันหัวนอน วางห้องนอนผู้สูงอายุ/คนป่วย"},
+  nien_yen:{cn:"延年",th:"เหยียนเหนียน — ทิศความสัมพันธ์ / ความรัก",use:"เสริมคู่ครอง ครอบครัว เจรจาธุรกิจ"},
+  fu_wei:{cn:"伏位",th:"ฝูเว่ย — ทิศความมั่นคง / ตั้งสติ",use:"ห้องอ่านหนังสือ สมาธิ การเรียน"},
+  ho_hai:{cn:"禍害",th:"ฮั่วไห่ — อุปสรรคเล็กน้อย",use:"หลีกเลี่ยงทำเรื่องสำคัญ (ระดับเบาสุด)"},
+  wu_gui:{cn:"五鬼",th:"อู่กุ่ย — ห้าผี / ขัดแย้ง สูญเสีย",use:"เลี่ยงประตูหลัก/หัวเตียง วางห้องน้ำ-ห้องเก็บของได้"},
+  liu_sha:{cn:"六煞",th:"ลิ่วซา — หกเคราะห์ / ปัญหากฎหมาย-ความสัมพันธ์",use:"เลี่ยงตำแหน่งสำคัญ"},
+  jue_ming:{cn:"絕命",th:"เจวี๋ยมิ่ง — ทิศร้ายแรงที่สุด",use:"เลี่ยงเด็ดขาด เหมาะวางห้องน้ำ / ที่ทิ้งพลังเสีย"}
+};
+
+const GUA_ELEMENT = {1:"น้ำ",2:"ดิน",3:"ไม้",4:"ไม้",6:"โลหะ",7:"โลหะ",8:"ดิน",9:"ไฟ"};
+
+const GUA_DIRECTIONS = {
+  1:{sheng_chi:"SE",tien_yi:"E",nien_yen:"S",fu_wei:"N",ho_hai:"W",wu_gui:"NE",liu_sha:"NW",jue_ming:"SW"},
+  2:{sheng_chi:"NE",tien_yi:"W",nien_yen:"NW",fu_wei:"SW",ho_hai:"E",wu_gui:"SE",liu_sha:"S",jue_ming:"N"},
+  3:{sheng_chi:"S",tien_yi:"N",nien_yen:"SE",fu_wei:"E",ho_hai:"SW",wu_gui:"NW",liu_sha:"NE",jue_ming:"W"},
+  4:{sheng_chi:"N",tien_yi:"S",nien_yen:"E",fu_wei:"SE",ho_hai:"NW",wu_gui:"SW",liu_sha:"W",jue_ming:"NE"},
+  6:{sheng_chi:"W",tien_yi:"NE",nien_yen:"SW",fu_wei:"NW",ho_hai:"SE",wu_gui:"S",liu_sha:"N",jue_ming:"E"},
+  7:{sheng_chi:"NW",tien_yi:"SW",nien_yen:"NE",fu_wei:"W",ho_hai:"N",wu_gui:"E",liu_sha:"SE",jue_ming:"S"},
+  8:{sheng_chi:"SW",tien_yi:"NW",nien_yen:"W",fu_wei:"NE",ho_hai:"S",wu_gui:"N",liu_sha:"E",jue_ming:"SE"},
+  9:{sheng_chi:"E",tien_yi:"SE",nien_yen:"N",fu_wei:"S",ho_hai:"NE",wu_gui:"W",liu_sha:"SW",jue_ming:"NW"}
+};
+
+const EAST_GROUP = new Set([1,3,4,9]);
+
+function reduceToSingle(n){
+  while(n>9){ n = String(n).split("").reduce((a,d)=>a+ +d,0); }
+  return n;
+}
+
+function chineseYear(y,m,d){
+  // m,d = 1-based month/day ของวันเกิด (อาจ null)
+  if(!(y in CHINESE_NEW_YEAR)){
+    throw new Error("ปี "+y+" อยู่นอกช่วงที่รองรับ (1924–2030)");
+  }
+  if(m==null) return y; // ไม่ระบุวันเกิด — ใช้ปีตรง (สมมติเกิดหลังตรุษจีน)
+  const [cm,cd] = CHINESE_NEW_YEAR[y];
+  const before = (m < cm) || (m===cm && d < cd);
+  return before ? y-1 : y;
+}
+
+function calcGuaNumber(chinYr, isMale){
+  const s = reduceToSingle(chinYr % 100);
+  let raw = chinYr < 2000 ? (isMale ? 10 - s : 5 + s)
+                          : (isMale ? 9 - s  : 6 + s);
+  let gua = reduceToSingle(((raw % 9) + 9) % 9); // กันค่าติดลบ/เกิน
+  // reduceToSingle ของ 0 คือ 0 -> ปรับเป็น 9
+  if(raw<=0) gua = reduceToSingle(raw + 9);
+  gua = reduceToSingle(gua);
+  if(gua===0) gua = 9;
+  if(gua===5) gua = isMale ? 2 : 8;
+  return gua;
+}
+
+function computeGua(y,m,d,isMale){
+  const chinYr = chineseYear(y,m,d);
+  const gua = calcGuaNumber(chinYr,isMale);
+  return {
+    gua, chinYr,
+    group: EAST_GROUP.has(gua) ? "East" : "West",
+    element: GUA_ELEMENT[gua],
+    dirs: GUA_DIRECTIONS[gua]
+  };
+}
+
+/* ---------- UI ---------- */
+const $ = id => document.getElementById(id);
+
+function eraIsBE(){ return document.querySelector('input[name=era]:checked').value==="be"; }
+
+document.querySelectorAll('input[name=era]').forEach(r=>{
+  r.addEventListener("change", ()=>{
+    const be = eraIsBE();
+    $("eraLabel").textContent = be ? "(พ.ศ.)" : "(ค.ศ.)";
+    $("year").placeholder = be ? "เช่น 2531" : "เช่น 1988";
+    $("yearHint").textContent = be
+      ? "รองรับ พ.ศ. 2467–2573 · หากยังไม่ถึงตรุษจีน ระบบจะปรับปีให้อัตโนมัติ"
+      : "รองรับ ค.ศ. 1924–2030 · หากยังไม่ถึงตรุษจีน ระบบจะปรับปีให้อัตโนมัติ";
+    // แปลงค่าที่กรอกไว้แล้วให้ตรงระบบใหม่
+    const v = parseInt($("year").value,10);
+    if(v) $("year").value = be ? v+543 : v-543;
+  });
+});
+
+$("toggleDate").addEventListener("click", ()=>{
+  const f = $("dateField");
+  f.classList.toggle("show");
+  $("toggleDate").textContent = f.classList.contains("show")
+    ? "− ซ่อนวัน–เดือนเกิด"
+    : "+ ระบุวัน–เดือนเกิด (เพื่อความแม่นยำ หากเกิด ม.ค.–ก.พ.)";
+});
+
+$("calcBtn").addEventListener("click", run);
+$("year").addEventListener("keydown", e=>{ if(e.key==="Enter") run(); });
+
+function run(){
+  const err = $("err"); err.textContent="";
+  const isMale = document.querySelector('input[name=gender]:checked').value==="male";
+  let y, m=null, d=null;
+
+  const be = eraIsBE();
+  const dateVal = $("fulldate").value;
+  if($("dateField").classList.contains("show") && dateVal){
+    // date picker เป็น ค.ศ. เสมอ
+    const parts = dateVal.split("-").map(Number);
+    y=parts[0]; m=parts[1]; d=parts[2];
+    $("year").value = be ? y+543 : y;
+  } else {
+    let raw = parseInt($("year").value,10);
+    y = be ? raw-543 : raw;   // แปลง พ.ศ. -> ค.ศ.
+  }
+
+  if(!y || y<1924 || y>2030){
+    err.textContent = be
+      ? "กรุณากรอกปีเกิด พ.ศ. ระหว่าง 2467–2573"
+      : "กรุณากรอกปีเกิด ค.ศ. ระหว่าง 1924–2030";
+    return;
+  }
+
+  let res;
+  try{ res = computeGua(y,m,d,isMale); }
+  catch(e){ err.textContent = e.message; return; }
+
+  render(res, isMale, m!=null, be);
+}
+
+function dirCard(key, res, bad){
+  const code = res.dirs[key];
+  const info = DIRECTION_MEANING[key];
+  return `<div class="dir${bad?' bad':''}">
+    <div class="top">
+      <span class="cn">${info.cn}</span>
+      <span class="compass">${code} · ${DIRECTION_TH[code]}</span>
+    </div>
+    <div class="dirth">${info.th}</div>
+    <div class="use">💡 ${info.use}</div>
+  </div>`;
+}
+
+function render(res, isMale, hadDate, be){
+  $("guaNum").textContent = res.gua;
+  $("chipGroup").innerHTML = `กลุ่ม <strong>${res.group==="East"?"ตะวันออก (East)":"ตะวันตก (West)"}</strong>`;
+  $("chipElement").innerHTML = `ธาตุ <strong>${res.element}</strong>`;
+  $("chipGender").innerHTML = isMale ? "เพศ <strong>ชาย</strong>" : "เพศ <strong>หญิง</strong>";
+
+  const chinDisp = be ? `พ.ศ. ${res.chinYr+543}` : `ค.ศ. ${res.chinYr}`;
+  let note = `คำนวณจากปีจีน ${chinDisp}`;
+  if(!hadDate) note += " · หากเกิดก่อนตรุษจีน (ม.ค.–กลาง ก.พ.) กรุณาระบุวันเกิดเพื่อความแม่นยำ";
+  $("metaNote").textContent = note;
+
+  $("goodGrid").innerHTML = ["sheng_chi","tien_yi","nien_yen","fu_wei"].map(k=>dirCard(k,res,false)).join("");
+  $("badGrid").innerHTML  = ["ho_hai","wu_gui","liu_sha","jue_ming"].map(k=>dirCard(k,res,true)).join("");
+
+  const r = $("result"); r.classList.add("show");
+  r.scrollIntoView({behavior:"smooth",block:"start"});
+}
+</script>
+</body>
+</html>
