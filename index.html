@@ -113,7 +113,19 @@
   .meta-note{font-size:12.5px;color:var(--ink3);text-align:center;margin-top:14px}
 
   .dir-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
-  @media(max-width:560px){.dir-grid{grid-template-columns:1fr}.genders{flex-wrap:wrap}}
+  @media(max-width:560px){
+    .dir-grid{grid-template-columns:1fr}
+    .card{padding:20px 16px}
+    .dir .top{flex-wrap:wrap;gap:6px}
+  }
+  @media(max-width:400px){
+    body{padding:16px 12px 56px}
+    .brand h1{font-size:24px}
+    .brand .sub{font-size:16px}
+    .gua-hero .num{font-size:60px}
+    .chip{font-size:13px;padding:6px 13px}
+    .genders label{padding:11px}
+  }
   .dir{
     background:var(--bg);border:1px solid var(--bg3);border-radius:11px;padding:15px 16px;
     border-left:4px solid var(--green);
@@ -132,6 +144,32 @@
   .grp-title{font-family:'Cinzel',serif;font-size:12px;letter-spacing:.2em;text-transform:uppercase;font-weight:600;margin:22px 0 10px}
   .grp-title.good{color:var(--green)}
   .grp-title.bad{color:var(--red3)}
+
+  /* ---------- LINE CTA ---------- */
+  .cta-line{
+    margin-top:26px;padding:30px 26px;border-radius:16px;text-align:center;
+    background:linear-gradient(135deg,var(--red),var(--red2) 60%,#6f1420);
+    box-shadow:0 10px 30px rgba(139,26,42,.28);position:relative;overflow:hidden;
+  }
+  .cta-line::before{content:"";position:absolute;inset:0;border:1px solid rgba(196,160,96,.35);border-radius:16px;margin:7px;pointer-events:none}
+  .cta-kicker{font-family:'Cinzel',serif;font-size:11px;letter-spacing:.34em;text-transform:uppercase;color:var(--gold2);font-weight:600;margin-bottom:10px}
+  .cta-line h3{font-family:'Noto Serif Thai',serif;font-size:21px;font-weight:700;color:#FFF;line-height:1.45;margin-bottom:12px}
+  .cta-line p{font-size:15px;color:#F4EDE0;line-height:1.6;max-width:480px;margin:0 auto 12px;font-style:italic}
+  .cta-line p.cta-sub{font-size:14px;font-style:normal;color:#EDE3D3;margin-bottom:20px}
+  .cta-line p strong{color:#FFF;font-weight:700}
+  .cta-btn{
+    display:inline-block;background:linear-gradient(135deg,var(--gold2),var(--gold));
+    color:#3a1410;font-family:'Noto Serif Thai',serif;font-weight:700;font-size:16px;
+    padding:14px 28px;border-radius:30px;text-decoration:none;
+    box-shadow:0 6px 18px rgba(0,0,0,.25);transition:transform .1s,box-shadow .2s;
+  }
+  .cta-btn:hover{transform:translateY(-2px);box-shadow:0 9px 24px rgba(0,0,0,.32)}
+  .cta-id{margin-top:14px;font-size:13px;color:#EDE3D3}
+  .cta-id strong{color:var(--gold2);font-weight:700;letter-spacing:.02em}
+  .cta-ig{margin-top:18px;padding-top:16px;border-top:1px solid rgba(196,160,96,.3);font-size:13px;color:#EDE3D3;line-height:1.6}
+  .cta-ig a{color:var(--gold2);font-weight:700;text-decoration:none}
+  .cta-ig a:hover{text-decoration:underline}
+  @media(max-width:400px){.cta-line h3{font-size:18px}.cta-line{padding:26px 18px}.cta-btn{font-size:15px;padding:13px 22px}}
 
   footer{text-align:center;margin-top:34px;font-size:12px;color:var(--ink3);font-family:'Cormorant Garamond',serif;font-style:italic;font-size:15px}
   .disclaimer{font-size:11.5px;color:var(--ink3);text-align:center;margin-top:8px;line-height:1.5}
@@ -202,6 +240,24 @@
     <div class="dir-grid" id="badGrid"></div>
   </div>
 
+  <div class="cta-line">
+    <div class="cta-kicker">ORA · Soul Strategies</div>
+    <h3>ความสำเร็จที่มั่นคง<br>เริ่มต้นจากการอยู่ในตำแหน่งที่ส่งเสริมพลังงานในตัวคุณได้ดีที่สุด</h3>
+    <p>เพราะเราเชื่อว่า ทุกพื้นที่มีเรื่องเล่า และทุกความสำเร็จต้องการองศาที่แม่นยำ</p>
+    <p class="cta-sub">หากคุณต้องการรับการตรวจเช็กและวิเคราะห์ทิศทางพลังงานเชิงลึกอย่างเป็นส่วนตัว
+    เพื่อออกแบบพื้นที่ที่เอื้อต่อความมั่งคั่งของคุณโดยเฉพาะ ปรึกษาเราได้ทันที</p>
+
+    <a class="cta-btn" href="https://line.me/R/ti/p/@ora.soul59" target="_blank" rel="noopener">
+      ปรึกษาทาง LINE OA: ORA Soul Strategies
+    </a>
+    <div class="cta-id">LINE ID: <strong>@ora.soul59</strong> &nbsp;·&nbsp; พิมพ์ “ทิศมงคล” รับคู่มือฟรี · “จองคิว” ดูดวงลึก</div>
+
+    <div class="cta-ig">
+      เปิดมุมมองฮวงจุ้ยสไตล์โมเดิร์น ที่เน้นความเป๊ะและความแกลม<br>
+      <a href="https://instagram.com/ora.soulstrategies" target="_blank" rel="noopener">IG: ora.soulstrategies</a>
+    </div>
+  </div>
+
   <footer>ORA — where every soul in your home gets to shine</footer>
   <div class="disclaimer">เครื่องคำนวณตามหลักฮวงจุ้ย 8 ทิศ (ปากัว) · ผลเป็นแนวทางประกอบการจัดพื้นที่ ไม่ใช่คำพยากรณ์ตายตัว</div>
 
@@ -243,10 +299,10 @@ const DIRECTION_TH = {
 };
 
 const DIRECTION_MEANING = {
-  sheng_chi:{cn:"生氣",th:"เซิงชี่ — ทิศเงินทอง / ความเจริญสูงสุด",use:"วางโต๊ะทำงาน หัวเตียง ประตูหลัก เพื่อดึงโชคลาภ"},
-  tien_yi:{cn:"天醫",th:"เทียนอี — ทิศสุขภาพ",use:"หันหัวนอน วางห้องนอนผู้สูงอายุ/คนป่วย"},
-  nien_yen:{cn:"延年",th:"เหยียนเหนียน — ทิศความสัมพันธ์ / ความรัก",use:"เสริมคู่ครอง ครอบครัว เจรจาธุรกิจ"},
-  fu_wei:{cn:"伏位",th:"ฝูเว่ย — ทิศความมั่นคง / ตั้งสติ",use:"ห้องอ่านหนังสือ สมาธิ การเรียน"},
+  sheng_chi:{cn:"生氣",th:"เซิงชี่ — ทิศเงินทอง / ความเจริญสูงสุด",use:"ทิศไหว้ขอพร เจรจาธุรกิจ ตั้งโต๊ะทำงาน เพื่อดึงโชคลาภ"},
+  tien_yi:{cn:"天醫",th:"เทียนอี — ทิศสุขภาพ / ผู้อุปถัมภ์",use:"หันหัวนอนเพิ่มคุณภาพ Deep sleep, เสริมเรื่องผู้ใหญ่อุปถัมภ์, วางห้องนอนผู้สูงอายุ"},
+  nien_yen:{cn:"延年",th:"เหยียนเหนียน — ความสัมพันธ์ / อายุยืน",use:"ทิศหัวนอนเสริมความรัก ความสัมพันธ์ อายุยืน"},
+  fu_wei:{cn:"伏位",th:"ฝูเว่ย — ทิศความมั่นคง / ทิศประธาน",use:"ตั้งโต๊ะทำงาน / หัวนอน / ไหว้ขอพร"},
   ho_hai:{cn:"禍害",th:"ฮั่วไห่ — อุปสรรคเล็กน้อย",use:"หลีกเลี่ยงทำเรื่องสำคัญ (ระดับเบาสุด)"},
   wu_gui:{cn:"五鬼",th:"อู่กุ่ย — ห้าผี / ขัดแย้ง สูญเสีย",use:"เลี่ยงประตูหลัก/หัวเตียง วางห้องน้ำ-ห้องเก็บของได้"},
   liu_sha:{cn:"六煞",th:"ลิ่วซา — หกเคราะห์ / ปัญหากฎหมาย-ความสัมพันธ์",use:"เลี่ยงตำแหน่งสำคัญ"},
